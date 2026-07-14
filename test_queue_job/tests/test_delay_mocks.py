@@ -2,6 +2,7 @@
 # license lgpl-3.0 or later (http://www.gnu.org/licenses/lgpl.html)
 
 import os
+import re
 from unittest import mock
 
 import odoo.tests.common as common
@@ -143,7 +144,7 @@ class TestDelayMocks(common.TransactionCase):
                 "identity_key=<function identity_exact at 0x[0-9a-fA-F]+>, "
                 "max_retries=1, priority=15\\) was not enqueued\\.\n"
                 "Actual enqueued jobs:\n"
-                rf" \* <test.queue.job\({recordset.id},\)>.testing_method"
+                rf" \* <test.queue.job\({re.escape(repr(recordset.id))},\)>.testing_method"
                 r"\(1, foo=2\) with "
                 r"properties \(priority=15, max_retries=1, eta=15, description=Test, "
                 r"channel=root.test, "
@@ -170,7 +171,7 @@ class TestDelayMocks(common.TransactionCase):
             self.env["test.queue.job"].button_that_uses_with_delay()
             trap.assert_jobs_count(1)
             message = (
-                rf"Job <test\.queue.job\({recordset.id},\)>\.testing_method\(1, foo=2\)"
+                rf"Job <test\.queue.job\({re.escape(repr(recordset.id))},\)>\.testing_method\(1, foo=2\)"
                 r" with properties \(channel=root\.test, description=Test, eta=15, "
                 "identity_key=<function identity_exact at 0x[0-9a-fA-F]+>, "
                 "max_retries=1, priority=15\\) was not enqueued\\.\n"

@@ -218,7 +218,9 @@ class TestJobsOnTestingMethod(JobCommonCase):
         job_read = Job.load(self.env, test_job.uuid)
         self.assertEqual(test_job.func.__func__, job_read.func.__func__)
         result_ctx = job_read.func(*tuple(test_job.args), **test_job.kwargs)
-        self.assertEqual(result_ctx.get("allowed_company_ids"), company.ids)
+        self.assertEqual(
+            result_ctx.get("allowed_company_ids"), [str(i) for i in company.ids]
+        )
 
     def test_company_complex(self):
         company1 = self.env.ref("base.main_company")
@@ -241,7 +243,9 @@ class TestJobsOnTestingMethod(JobCommonCase):
         job_read = Job.load(self.env, test_job.uuid)
         self.assertEqual(test_job.func.__func__, job_read.func.__func__)
         result_ctx = job_read.func(*tuple(test_job.args), **test_job.kwargs)
-        self.assertEqual(result_ctx.get("allowed_company_ids"), company2.ids)
+        self.assertEqual(
+            result_ctx.get("allowed_company_ids"), [str(i) for i in company2.ids]
+        )
 
     def test_store(self):
         test_job = Job(self.method)

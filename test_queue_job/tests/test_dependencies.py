@@ -170,7 +170,7 @@ class TestJobDependencies(common.TransactionCase):
 
         expected_nodes = [
             {
-                "id": record_root.id,
+                "id": str(record_root.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -178,7 +178,7 @@ class TestJobDependencies(common.TransactionCase):
                 "shadow": True,
             },
             {
-                "id": record_lvl1_a.id,
+                "id": str(record_lvl1_a.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -186,7 +186,7 @@ class TestJobDependencies(common.TransactionCase):
                 "shadow": True,
             },
             {
-                "id": record_lvl1_b.id,
+                "id": str(record_lvl1_b.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -194,7 +194,7 @@ class TestJobDependencies(common.TransactionCase):
                 "shadow": True,
             },
             {
-                "id": record_lvl2_a.id,
+                "id": str(record_lvl2_a.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -204,9 +204,9 @@ class TestJobDependencies(common.TransactionCase):
         ]
         expected_edges = sorted(
             [
-                [record_root.id, record_lvl1_a.id],
-                [record_lvl1_a.id, record_lvl2_a.id],
-                [record_root.id, record_lvl1_b.id],
+                [str(record_root.id), str(record_lvl1_a.id)],
+                [str(record_lvl1_a.id), str(record_lvl2_a.id)],
+                [str(record_root.id), str(record_lvl1_b.id)],
             ]
         )
 
@@ -221,7 +221,7 @@ class TestJobDependencies(common.TransactionCase):
 
         expected_nodes = [
             {
-                "id": record_2_root.id,
+                "id": str(record_2_root.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -229,7 +229,7 @@ class TestJobDependencies(common.TransactionCase):
                 "shadow": True,
             },
             {
-                "id": record_2_child.id,
+                "id": str(record_2_child.id),
                 "title": "<strong>Method used for tests</strong><br/>"
                 "test.queue.job().testing_method()",
                 "color": "#D2E5FF",
@@ -237,7 +237,9 @@ class TestJobDependencies(common.TransactionCase):
                 "shadow": True,
             },
         ]
-        expected_edges = sorted([[record_2_root.id, record_2_child.id]])
+        expected_edges = sorted(
+            [[str(record_2_root.id), str(record_2_child.id)]]
+        )
 
         for record in [record_2_root, record_2_child]:
             self.assertEqual(
