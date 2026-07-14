@@ -2,6 +2,7 @@
 # license lgpl-3.0 or later (http://www.gnu.org/licenses/lgpl.html)
 
 import json
+import uuid
 from datetime import date, datetime
 
 import dateutil
@@ -35,7 +36,8 @@ class JobSerialized(fields.Json):
         list: "[]",
         tuple: "[]",
         models.BaseModel: lambda env: json.dumps(
-            {"_type": "odoo_recordset", "model": "base", "ids": [], "uid": env.uid}
+            {"_type": "odoo_recordset", "model": "base", "ids": [], "uid": env.uid},
+            cls=JobEncoder,
         ),
     }
 
@@ -89,11 +91,14 @@ class JobEncoder(json.JSONEncoder):
             return {
                 "_type": "odoo_recordset",
                 "model": obj._name,
-                "ids": obj.ids,
+                # uuid PKs: .ids holds UUID objects, not natively json-serializable
+                "ids": [str(i) if isinstance(i, uuid.UUID) else i for i in obj.ids],
                 "uid": obj.env.uid,
                 "su": obj.env.su,
                 "context": self._get_record_context(obj),
             }
+        elif isinstance(obj, uuid.UUID):
+            return str(obj)
         elif isinstance(obj, datetime):
             return {"_type": "datetime_isoformat", "value": obj.isoformat()}
         elif isinstance(obj, date):

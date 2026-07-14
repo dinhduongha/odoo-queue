@@ -40,10 +40,10 @@ class TestJson(common.TransactionCase):
         expected_context = context.copy()
         expected_context.pop("uid")
         expected = {
-            "uid": demo_user.id,
+            "uid": str(demo_user.id),
             "_type": "odoo_recordset",
             "model": "res.partner",
-            "ids": [partner.id],
+            "ids": [str(partner.id)],
             "su": False,
         }
         result_dict = json.loads(value_json)
@@ -65,10 +65,10 @@ class TestJson(common.TransactionCase):
             "a",
             1,
             {
-                "uid": demo_user.id,
+                "uid": str(demo_user.id),
                 "_type": "odoo_recordset",
                 "model": "res.partner",
-                "ids": [partner.id],
+                "ids": [str(partner.id)],
                 "su": False,
                 "context": expected_context,
             },
@@ -101,7 +101,8 @@ class TestJson(common.TransactionCase):
                 "ids": partner.ids,
                 "uid": demo_user.id,
                 "context": {"tz": context["tz"], "lang": context["lang"]},
-            }
+            },
+            cls=JobEncoder,
         )
 
         expected = partner
@@ -125,7 +126,8 @@ class TestJson(common.TransactionCase):
                     "uid": demo_user.id,
                     "context": {"tz": context["tz"], "lang": context["lang"]},
                 },
-            ]
+            ],
+            cls=JobEncoder,
         )
         expected = ["a", 1, partner]
         value = json.loads(value_json, cls=JobDecoder, env=self.env)
@@ -133,8 +135,10 @@ class TestJson(common.TransactionCase):
         self.assertEqual(demo_user, expected[2].env.user)
 
     def test_decoder_recordset_list_without_user(self):
-        value_json = (
-            '["a", 1, {"_type": "odoo_recordset", "model": "res.users", "ids": [1]}]'
+        root_uid = self.env.ref("base.user_root").id
+        value_json = json.dumps(
+            ["a", 1, {"_type": "odoo_recordset", "model": "res.users", "ids": [root_uid]}],
+            cls=JobEncoder,
         )
         expected = ["a", 1, self.env.ref("base.user_root")]
         value = json.loads(value_json, cls=JobDecoder, env=self.env)
